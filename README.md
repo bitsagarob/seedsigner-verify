@@ -24,7 +24,8 @@ Every byte of firmware comes from the publisher's own GitHub release; this site 
 firmware and never will. The check runs entirely in your browser, so nothing you drop on the
 page leaves your computer. The page's whole source is here in public, and every released
 version has a manifest of all its files signed by Bitsaga. The site is served from Bitsaga's
-server while its source and signed manifest live here on GitHub, so altering what a visitor
+server, through Cloudflare, which ends the TLS connection, while its source and signed manifest
+live here on GitHub, so altering what a visitor
 receives without leaving a trace means compromising both. And because a page can never vouch
 for itself, every claim it makes is accompanied by a way to check it with tools you did not get
 from us, up to rebuilding the firmware from source and deriving the hash yourself.

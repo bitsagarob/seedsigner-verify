@@ -86,8 +86,10 @@ anything stronger.
 
 ## Where this page is served from
 
-The site is served from Bitsaga's own server. Its complete source lives in a public repository
-on GitHub, along with a signed manifest of every file. Those are two different places under two
+The site is served from Bitsaga's own server. Since November 2026 it reaches you through
+Cloudflare, which ends the encrypted connection before the bytes travel on to your browser, so
+Cloudflare could change what you receive as well. Its complete source lives in a public repository
+on GitHub, along with a signed manifest of every file. The serving path and GitHub are under
 different administrations, which means changing what you receive without leaving a trace
 requires compromising both. Comparing what your browser received against the signed manifest in
 the repository is a check anyone can run, and cypherpunk mode shows you how.

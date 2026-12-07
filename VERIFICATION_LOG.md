@@ -692,3 +692,68 @@ ALL PASS
   against each new release (UPDATING.md step 6) to find out before visitors do.
 - The CRC-32 of the inflated image is still not computed. The SHA-256 compare covers the bytes;
   only an unzip tool would notice a wrong CRC.
+
+## 14. Both pinned releases re-confirmed, no newer release (2026-12-07)
+
+The page had shown its staleness warning since 2026-11-24 (`lastConfirmed` 2026-10-10 plus 45
+days). Nothing upstream had moved. Every value was re-checked against the publishers, not copied.
+
+**Still the newest releases.**
+
+```
+$ gh release list -R SeedSigner/seedsigner -L 2
+The "Summer of SeedSigner" Release  Latest  0.8.7  2026-07-08T02:22:05Z
+$ gh api repos/3rdIteration/seedsigner/git/matching-refs/tags/SeSi --jq '.[].ref' | tail -2
+refs/tags/SeSi-0.8.7+ShSi-B13
+refs/tags/SeSi-0.8.7+ShSi-B13-pre
+```
+
+Both projects have commits after these tags (SeedSigner `dev` 2026-12-06, 3rdIteration
+2026-10-23), but no release or tag.
+
+**Stock 0.8.7.** Checksum file and signature downloaded again, key fetched again from the
+SeedSigner repo into an empty keyring:
+
+```
+gpg: using RSA key 46739B74B56AD88F14B0882EC7EF709007260119
+gpg: Good signature from "seedsigner <btc.hardware.solutions@gmail.com>"
+67f005c7ace26500a78be3f4d97eaf02d76d018550ec54df011741dde1933ce9  seedsigner_os.0.8.7.pi0.img
+```
+
+GitHub's own asset digest for `seedsigner_os.0.8.7.pi0.img` is the same `sha256:67f005c7...ce9`,
+asset last updated 2026-07-08, so the file was not replaced.
+
+**ShieldSigner B13.** The release notes fetched today are identical to
+`tools/release-body-SeSi-0.8.7_ShSi-B13.txt` (diff empty, CR stripped). The signature still
+verifies:
+
+```
+$ python3 -I tools/verify_btc_msg.py b13-body-now.txt
+MATCH as p2sh-p2wpkh against 37hiiSB1Poj6Shs8WawPS2HjT2jzHkFSQi
+message was 1365 bytes
+```
+
+GitHub's asset digest for the pi0 zip is `sha256:a6f28bf4...2f1`, asset last updated
+2026-10-06T19:53:40Z, equal to `sha256sum` of the fixture zip downloaded on 2026-10-10. The
+`.img` inside hashes to the signed `59fcd057...a26`.
+
+**Live site.** All 50 files fetched from https://verify.bitsaga.be match the signed manifest, and
+the manifest signature is good under `715E4B76200E7455C8F0AAB4DE395EC9D53D5FF3`.
+
+**Hosting changed and the docs did not say so.** verify.bitsaga.be now answers from Cloudflare
+(`server: cloudflare`, edge addresses 188.114.96.3 / 188.114.97.3), through the tunnel to nginx
+on vps2, since the estate move in November 2026. Cloudflare ends the TLS connection, so it could
+alter bytes. The live comparison above went through Cloudflare and found no change (`/` is also
+byte-identical to `index.html`). TRUST.md and README.md now name Cloudflare. Cloudflare also adds
+a `NEL` / `Report-To` header that asks browsers to send network-error reports to
+`a.nel.cloudflare.com` (`success_fraction` 0.0, so failures only). The page itself still loads
+nothing from any other server.
+
+**Changed:** `lastConfirmed` 2026-10-10 -> 2026-12-07. No firmware value changed.
+
+**Tests.** `node tools/e2e.mjs` against the fixtures in `~/ss-check` (B13 zip and image, B12
+image, stock image, tampered image): ALL PASS, exit 0.
+
+**Still not verified:** the ShieldSigner B13 reproducible build has not been run
+(`tools/rebuild-smartcard-B13.sh`, sudo docker, about 82 min). The page still makes no rebuild
+claim for B13.

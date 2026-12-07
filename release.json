@@ -1,6 +1,6 @@
 {
   "HUMAN CHECKPOINT": "Rob must independently re-verify all values below before deploy. See VERIFICATION_LOG.md",
-  "lastConfirmed": "2026-10-10",
+  "lastConfirmed": "2026-12-07",
   "stalenessWarningAfterDays": 45,
   "products": [
     {
