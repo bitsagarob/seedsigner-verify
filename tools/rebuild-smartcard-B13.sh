@@ -36,5 +36,7 @@ SS_ARGS="--$BOARD_TYPE --smartcard --app-repo=$APP_REPO --app-branch=$RELEASE_TA
 echo "=== build finished $(date -u +%FT%TZ) ==="
 df -h / | tail -1
 
-find . -name "seedsigner_os.*smartcard*.img" -newermt "-8 hours" -print0 | xargs -0 -r sha256sum
+# No -newermt filter: the build stamps every image 2025-07-01 on purpose (that is part of
+# why it reproduces), so a "built in the last hours" filter finds nothing.
+sha256sum images/seedsigner_os.*pi0-smartcard.img
 echo "expected: $EXPECTED"

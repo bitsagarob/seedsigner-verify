@@ -757,3 +757,40 @@ image, stock image, tampered image): ALL PASS, exit 0.
 **Still not verified:** the ShieldSigner B13 reproducible build has not been run
 (`tools/rebuild-smartcard-B13.sh`, sudo docker, about 82 min). The page still makes no rebuild
 claim for B13.
+
+## 15. The ShieldSigner B13 rebuild was run, and it does NOT reproduce today (2026-12-07)
+
+`tools/rebuild-smartcard-B13.sh` (scope `--pi0`, seedsigner-os tag `SeSi-0.8.7+ShSi-B13` at
+`e7589465`), run by Rob on vps2 with sudo docker: 14:12:36 to 15:51:38 UTC, 99 minutes.
+
+```
+$ sha256sum images/seedsigner_os.SeSi-0.8.7_ShSi-B13_.pi0-smartcard.img
+2e33ba1389ae87d3fec36c8b55654ac125e490b2456466986ebad397fa122594
+expected (signed): 59fcd057bc4e4f8c4933253bb0f1e477c4ff58eff88cd2fa532d6f55bca4ea26
+$ cmp -l rebuilt.img official.img | wc -l
+23
+```
+
+**Where the 23 bytes are.** All 23 sit in `zImage`; every other file on the card is identical
+(`mcopy` of both FAT partitions, `diff -rq`). Inside the decompressed kernel:
+
+- **3 bytes** are translation file headers: `Generated-By: Babel 2.18.0` in the official image,
+  `Babel 2.19.0` in the rebuild (the Catalan, Indonesian and Turkish catalogues).
+- **20 bytes** are the kernel's GNU build-id, the SHA-1 note right after `GNU` in the ELF notes.
+  It hashes the linked kernel, which embeds the root file system, so it changes with the 3 bytes.
+
+**Cause: an unpinned build tool upstream.** `opt/build.sh` line 158 runs `pip install babel`
+with no version. The build log shows `Successfully installed babel-2.19.0`; the official image
+was built with 2.18.0 on 2026-10-06. The same file already pins fonttools for exactly this
+reason (its comment says an unpinned install "makes the rootfs hash depend on when the build
+ran"), and `opt/luckfox/compile-translations.sh` pins too. Babel on the Pi path was missed.
+
+**What this means.** Every byte that comes from source matches; the only difference is the
+version string of a tool installed at build time. That is still not a reproduction, so the page
+keeps making no rebuild claim for B13 (`reproducibleBuild.confirmed` stays absent).
+
+**Not verified:** that pinning `babel==2.18.0` gives the signed hash. That needs one more run.
+
+**Also fixed:** the rebuild script found no image to hash. Its `find -newermt "-8 hours"` filter
+cannot work, because the build stamps every image 2025-07-01 on purpose. It now hashes
+`images/seedsigner_os.*pi0-smartcard.img` directly.
