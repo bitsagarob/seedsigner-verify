@@ -870,3 +870,46 @@ older stock case. Test 2b accepts "no rebuild claim" for stock when none is reco
 (different model). `node tools/e2e.mjs`: ALL PASS, exit 0.
 
 **Still not verified:** the 0.8.8 reproducible build has not been run here.
+
+## 17. SeedSigner 0.8.8 rebuilt here, byte for byte the same (2026-12-11)
+
+`tools/rebuild-stock-0.8.8.sh` was run on bitsaga-vps2 (Ubuntu 24.04.5 LTS, 16 cores,
+Docker 29.1.3). Rob started it in tmux and typed the sudo password.
+
+**First run failed before the build.** The Docker layer for `RUN apt-get -qq update` came from
+the build cache of an older rebuild. Its package index asked Debian for a version that Debian has
+since removed:
+
+```
+#6 [2/9] RUN apt-get -qq update
+#6 CACHED
+E: Failed to fetch http://deb.debian.org/debian-security/pool/updates/main/l/linux/linux-libc-dev_6.1.192-3_amd64.deb  404  Not Found
+```
+
+The pool held only `linux-libc-dev_6.1.194-1_amd64.deb` at that time. The script now runs
+`docker compose build --no-cache` before `docker compose up --force-recreate`, under one sudo
+(commit 89ba5eb). This is the same thing that a person who builds for the first time gets.
+
+**Second run.** `seedsigner-os` at tag `0.8.8`, commit `e53b517639d04141d18745c8b537d79ea33cb2d1`.
+
+```
+=== build starting 2026-12-11T19:39:50Z ===
+#6 [2/9] RUN apt-get -qq update
+#6 DONE 3.0s
+...
+f5fb575c991fa5a2540615fb732846369e46171ff33dcb439d0ef00a47f8baea  /opt/../images/seedsigner_os.0.8.8.pi0.img
+=== build finished 2026-12-11T21:04:33Z ===
+f5fb575c991fa5a2540615fb732846369e46171ff33dcb439d0ef00a47f8baea  images/seedsigner_os.0.8.8.pi0.img
+expected: f5fb575c991fa5a2540615fb732846369e46171ff33dcb439d0ef00a47f8baea
+```
+
+The run took 85 minutes, with the Docker image built from scratch. A byte compare against
+the release asset that was downloaded and signature-checked in section 16:
+
+```
+$ cmp ~/ss-rebuild/seedsigner-os/images/seedsigner_os.0.8.8.pi0.img ~/ss-check/pi0.img
+(no output, exit 0: identical)
+```
+
+**Changed in `release.json`.** `firmware.stock.reproducibleBuild.confirmed` is
+`{ "date": "2026-12-11", "minutes": 85 }`. The page shows the rebuild claim for stock again.
