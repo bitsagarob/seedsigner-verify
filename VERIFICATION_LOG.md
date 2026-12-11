@@ -794,3 +794,79 @@ keeps making no rebuild claim for B13 (`reproducibleBuild.confirmed` stays absen
 **Also fixed:** the rebuild script found no image to hash. Its `find -newermt "-8 hours"` filter
 cannot work, because the build stamps every image 2025-07-01 on purpose. It now hashes
 `images/seedsigner_os.*pi0-smartcard.img` directly.
+
+## 16. Stock moved to SeedSigner 0.8.8 (2026-12-11)
+
+SeedSigner published 0.8.8, "Hard Times Make Strong SeedSigners", on 2026-12-09. It fixes one
+high and three medium transaction-signing issues in 0.8.7 (change outputs that a malicious
+coordinator could disguise). ShieldSigner has no release on 0.8.8 yet, so the smartcard pin
+stays `SeSi-0.8.7+ShSi-B13`.
+
+**Which asset.**
+
+```
+$ curl -s https://api.github.com/repos/SeedSigner/seedsigner/releases/latest
+0.8.8 2026-12-09T19:01:16Z
+seedsigner_os.0.8.8.pi0.img   52428800  digest sha256:f5fb575c...baea  updated 2026-12-09T18:55:20Z
+$ curl -s "https://api.github.com/repos/3rdIteration/seedsigner/releases?per_page=3"
+SeSi-0.8.7+ShSi-B13 2026-10-06   (still the newest)
+```
+
+The release notes still map `pi0.img` to the Raspberry Pi Zero v1.3 and Zero W. The build
+command in `seedsigner-os/docs/building.md` at tag `0.8.8` is unchanged
+(`SS_ARGS="--$BOARD_TYPE --app-branch=$RELEASE_TAG"`). Nothing in the notes touches the
+display setting for the Plus.
+
+**Hashes.** All four images and the checksum file downloaded into an empty folder:
+
+```
+$ sha256sum *.img
+f5fb575c991fa5a2540615fb732846369e46171ff33dcb439d0ef00a47f8baea  seedsigner_os.0.8.8.pi0.img
+c6506fac4178e8f1b8eeedb6ea5a579f3eaff50626de7d857f6c91ceafdbd156  seedsigner_os.0.8.8.pi02w.img
+8fc49e1b2b5bf24673db58edc6fd510029747694d95038a78daddff13c520fe5  seedsigner_os.0.8.8.pi2.img
+ff9cd59aa588cf339769e6aba319c20e11aa174f4fd1c16ffceb65ae5ab0b89f  seedsigner_os.0.8.8.pi4.img
+$ sha256sum -c seedsigner.0.8.8.sha256.txt
+seedsigner_os.0.8.8.pi0.img: OK
+seedsigner_os.0.8.8.pi02w.img: OK
+seedsigner_os.0.8.8.pi2.img: OK
+seedsigner_os.0.8.8.pi4.img: OK
+```
+
+GitHub's own asset digests are the same four values.
+
+**Signature.** Key fetched again from the SeedSigner repo (`dev/seedsigner_pubkey.gpg`) into an
+empty keyring:
+
+```
+$ gpg --verify seedsigner.0.8.8.sha256.txt.sig seedsigner.0.8.8.sha256.txt
+gpg: Signature made Wed 09 Dec 2026 06:22:15 PM UTC
+gpg:                using RSA key 46739B74B56AD88F14B0882EC7EF709007260119
+gpg: Good signature from "seedsigner <btc.hardware.solutions@gmail.com>" [unknown]
+Primary key fingerprint: 4673 9B74 B56A D88F 14B0  882E C7EF 7090 0726 0119
+```
+
+Same primary key and same encryption subkey (`7A178C654333F9C4ECB22A6FBAD20F105DEEDE43`) as in
+section 1. The key did not change.
+
+**Changed in `release.json`.** Stock version, filename, sha256, download, release and signature
+URLs, `publishedAt` 2026-12-09, `buildArgs` `--app-branch=0.8.8`, `lastConfirmed` 2026-12-11.
+The 0.8.7 pi0 hash moved to `knownFiles` as `old-version`. The three other 0.8.8 boards were
+added as `wrong-board`.
+
+**Rebuild claim removed for now.** `reproducibleBuild.confirmed` (the 0.8.7 run of 2026-08-27)
+was taken out, because it describes a different release. The page now makes no rebuild claim
+for stock until 0.8.8 is rebuilt here. `tools/rebuild-stock-0.8.8.sh` is ready (sudo docker,
+about an hour). It hashes `images/seedsigner_os.0.8.8.pi0.img` directly, for the reason given in
+section 15.
+
+**Page fix.** With 0.8.7 now `old-version`, a CardSigner owner who drops the 0.8.7 stock image
+would have read "a genuine file, but an older release, download the newer one". The real
+problem is the model, so `app.js` now treats an older release of the other firmware as
+"different model".
+
+**Tests.** `tools/fetch-fixtures.sh` now fetches 0.8.8 as `pi0.img` and keeps 0.8.7 as the
+older stock case. Test 2b accepts "no rebuild claim" for stock when none is recorded. New test
+6e drops the 0.8.7 image on a stock product (older release) and on a smartcard product
+(different model). `node tools/e2e.mjs`: ALL PASS, exit 0.
+
+**Still not verified:** the 0.8.8 reproducible build has not been run here.

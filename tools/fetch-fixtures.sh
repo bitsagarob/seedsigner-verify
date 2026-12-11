@@ -13,8 +13,10 @@ DIR=${SS_FIXTURES:-/home/rob/ss-check}
 mkdir -p "$DIR"
 cd "$DIR"
 
-STOCK=seedsigner_os.0.8.7.pi0.img          # downloaded under this name, used as pi0.img
-STOCK_SHA=67f005c7ace26500a78be3f4d97eaf02d76d018550ec54df011741dde1933ce9
+STOCK=seedsigner_os.0.8.8.pi0.img          # downloaded under this name, used as pi0.img
+STOCK_SHA=f5fb575c991fa5a2540615fb732846369e46171ff33dcb439d0ef00a47f8baea
+STOCK_OLD=seedsigner_os.0.8.7.pi0.img      # the previous stock release, the genuine-but-older case
+STOCK_OLD_SHA=67f005c7ace26500a78be3f4d97eaf02d76d018550ec54df011741dde1933ce9
 B13_ZIP=seedsigner_os.SeSi-0.8.7_ShSi-B13_.pi0-smartcard.img.zip
 B13_IMG=seedsigner_os.SeSi-0.8.7_ShSi-B13_.pi0-smartcard.img
 B13_SHA=59fcd057bc4e4f8c4933253bb0f1e477c4ff58eff88cd2fa532d6f55bca4ea26
@@ -31,7 +33,10 @@ get() { # url, dest, expected sha
   have "$2" "$3" || { echo "FAIL $2 hash mismatch, refusing to use it" >&2; exit 1; }
 }
 
-get "https://github.com/SeedSigner/seedsigner/releases/download/0.8.7/$STOCK" pi0.img "$STOCK_SHA"
+# pi0.img held 0.8.7 until 2026-12-11: keep that file as the old-version case.
+if have pi0.img "$STOCK_OLD_SHA" && ! [ -f "$STOCK_OLD" ]; then mv pi0.img "$STOCK_OLD"; fi
+get "https://github.com/SeedSigner/seedsigner/releases/download/0.8.8/$STOCK" pi0.img "$STOCK_SHA"
+get "https://github.com/SeedSigner/seedsigner/releases/download/0.8.7/$STOCK_OLD" "$STOCK_OLD" "$STOCK_OLD_SHA"
 
 # From B12 ShieldSigner ships only as a zip, which is the whole reason zip.js
 # exists. The current release (B13) is kept as both the zip and the image inside

@@ -390,7 +390,11 @@ function onMismatch(computed) {
 
   const known = R.knownFiles.find((k) => k.sha256 === computed);
 
-  if (known && known.kind === 'match') {
+  // An older release of the other firmware is still the wrong model first:
+  // telling a CardSigner owner to "download the newer one" of stock is wrong.
+  const otherModel = known && known.firmware && known.firmware !== product.firmware;
+
+  if (known && (known.kind === 'match' || (known.kind === 'old-version' && otherModel))) {
     // every model that takes this file (two take the smartcard image)
     const others = R.products.filter((p) => p.firmware === known.firmware).map((p) => p.label);
     const forWhom = others.length > 1 ? `${others.slice(0, -1).join(', ')} and ${others[others.length - 1]}` : (others[0] || known.firmware);

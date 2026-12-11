@@ -1,7 +1,7 @@
 # seedsigner-verify
 
 [![try it live](https://img.shields.io/badge/try%20it-live-f7931a?style=flat-square)](https://verify.bitsaga.be)
-[![stock](https://img.shields.io/badge/stock-0.8.7-blue?style=flat-square)](https://github.com/SeedSigner/seedsigner/releases/tag/0.8.7)
+[![stock](https://img.shields.io/badge/stock-0.8.8-blue?style=flat-square)](https://github.com/SeedSigner/seedsigner/releases/tag/0.8.8)
 [![ShieldSigner](https://img.shields.io/badge/ShieldSigner-SeSi--0.8.7%2BShSi--B13-blue?style=flat-square)](https://github.com/3rdIteration/seedsigner/releases/tag/SeSi-0.8.7%2BShSi-B13)
 [![board](https://img.shields.io/badge/board-Pi%20Zero%20v1.3-blue?style=flat-square)](https://github.com/SeedSigner/seedsigner-os/blob/main/docs/building.md)
 [![pinned values](https://img.shields.io/badge/pinned%20values-verified-brightgreen?style=flat-square)](VERIFICATION_LOG.md)

@@ -1,6 +1,6 @@
 {
   "HUMAN CHECKPOINT": "Rob must independently re-verify all values below before deploy. See VERIFICATION_LOG.md",
-  "lastConfirmed": "2026-12-07",
+  "lastConfirmed": "2026-12-11",
   "stalenessWarningAfterDays": 45,
   "products": [
     {
@@ -43,18 +43,18 @@
   "firmware": {
     "stock": {
       "project": "SeedSigner",
-      "version": "0.8.7",
-      "filename": "seedsigner_os.0.8.7.pi0.img",
+      "version": "0.8.8",
+      "filename": "seedsigner_os.0.8.8.pi0.img",
       "sizeBytes": 52428800,
-      "sha256": "67f005c7ace26500a78be3f4d97eaf02d76d018550ec54df011741dde1933ce9",
-      "downloadUrl": "https://github.com/SeedSigner/seedsigner/releases/download/0.8.7/seedsigner_os.0.8.7.pi0.img",
-      "releasePageUrl": "https://github.com/SeedSigner/seedsigner/releases/tag/0.8.7",
-      "publishedAt": "2026-07-08",
+      "sha256": "f5fb575c991fa5a2540615fb732846369e46171ff33dcb439d0ef00a47f8baea",
+      "downloadUrl": "https://github.com/SeedSigner/seedsigner/releases/download/0.8.8/seedsigner_os.0.8.8.pi0.img",
+      "releasePageUrl": "https://github.com/SeedSigner/seedsigner/releases/tag/0.8.8",
+      "publishedAt": "2026-12-09",
       "signature": {
         "scheme": "pgp",
-        "signedFile": "seedsigner.0.8.7.sha256.txt",
-        "signedFileUrl": "https://github.com/SeedSigner/seedsigner/releases/download/0.8.7/seedsigner.0.8.7.sha256.txt",
-        "signatureUrl": "https://github.com/SeedSigner/seedsigner/releases/download/0.8.7/seedsigner.0.8.7.sha256.txt.sig",
+        "signedFile": "seedsigner.0.8.8.sha256.txt",
+        "signedFileUrl": "https://github.com/SeedSigner/seedsigner/releases/download/0.8.8/seedsigner.0.8.8.sha256.txt",
+        "signatureUrl": "https://github.com/SeedSigner/seedsigner/releases/download/0.8.8/seedsigner.0.8.8.sha256.txt.sig",
         "keyFingerprint": "46739B74B56AD88F14B0882EC7EF709007260119",
         "keyUid": "seedsigner <btc.hardware.solutions@gmail.com>",
         "keySources": [
@@ -75,8 +75,7 @@
       "reproducibleBuild": {
         "repo": "https://github.com/SeedSigner/seedsigner-os",
         "docs": "https://github.com/SeedSigner/seedsigner-os/blob/main/docs/building.md",
-        "buildArgs": "--pi0 --app-branch=0.8.7",
-        "confirmed": { "date": "2026-08-27", "minutes": 63 }
+        "buildArgs": "--pi0 --app-branch=0.8.8"
       },
       "projectLong": "SeedSigner, the upstream project"
     },
@@ -123,8 +122,8 @@
   },
   "knownFiles": [
     {
-      "sha256": "67f005c7ace26500a78be3f4d97eaf02d76d018550ec54df011741dde1933ce9",
-      "name": "seedsigner_os.0.8.7.pi0.img",
+      "sha256": "f5fb575c991fa5a2540615fb732846369e46171ff33dcb439d0ef00a47f8baea",
+      "name": "seedsigner_os.0.8.8.pi0.img",
       "kind": "match",
       "firmware": "stock"
     },
@@ -193,6 +192,31 @@
     {
       "sha256": "7e59b6e421f2fed0b4759f8f3eb20c0e225e86afbb8f4223b161f781976227c8",
       "name": "seedsigner_os.SeSi-0.8.7_ShSi-B12_.pi4-smartcard.img",
+      "kind": "wrong-board",
+      "board": "Raspberry Pi 4"
+    },
+    {
+      "sha256": "67f005c7ace26500a78be3f4d97eaf02d76d018550ec54df011741dde1933ce9",
+      "name": "seedsigner_os.0.8.7.pi0.img",
+      "kind": "old-version",
+      "firmware": "stock",
+      "version": "0.8.7"
+    },
+    {
+      "sha256": "c6506fac4178e8f1b8eeedb6ea5a579f3eaff50626de7d857f6c91ceafdbd156",
+      "name": "seedsigner_os.0.8.8.pi02w.img",
+      "kind": "wrong-board",
+      "board": "Raspberry Pi Zero 2 W"
+    },
+    {
+      "sha256": "8fc49e1b2b5bf24673db58edc6fd510029747694d95038a78daddff13c520fe5",
+      "name": "seedsigner_os.0.8.8.pi2.img",
+      "kind": "wrong-board",
+      "board": "Raspberry Pi 2"
+    },
+    {
+      "sha256": "ff9cd59aa588cf339769e6aba319c20e11aa174f4fd1c16ffceb65ae5ab0b89f",
+      "name": "seedsigner_os.0.8.8.pi4.img",
       "kind": "wrong-board",
       "board": "Raspberry Pi 4"
     },

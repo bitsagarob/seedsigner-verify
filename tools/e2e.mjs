@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 
 const BASE = 'http://127.0.0.1:8777';
 const IMG_STOCK = '/home/rob/ss-check/pi0.img';
+const IMG_STOCK_OLD = '/home/rob/ss-check/seedsigner_os.0.8.7.pi0.img';
 const IMG_SMART = '/home/rob/ss-check/seedsigner_os.SeSi-0.8.7_ShSi-B13_.pi0-smartcard.img';
 const ZIP_SMART = '/home/rob/ss-check/seedsigner_os.SeSi-0.8.7_ShSi-B13_.pi0-smartcard.img.zip';
 const IMG_SMART_OLD = '/home/rob/ss-check/seedsigner_os.SeSi-0.8.7_ShSi-B12_.pi0-smartcard.img';
@@ -20,7 +21,7 @@ const check = (cond, label, extra = '') => {
 // The images are ~900 MB and cannot live in git, so they go missing. Say so in
 // one line instead of dying later inside Playwright with an unrelated error.
 {
-  const missing = [IMG_STOCK, IMG_SMART, ZIP_SMART, IMG_SMART_OLD, IMG_TAMPER, NOT_IMG]
+  const missing = [IMG_STOCK, IMG_STOCK_OLD, IMG_SMART, ZIP_SMART, IMG_SMART_OLD, IMG_TAMPER, NOT_IMG]
     .filter((p) => !existsSync(p));
   if (missing.length) {
     console.error(`\nMissing ${missing.length} test fixture(s):`);
@@ -165,8 +166,8 @@ console.log('\n2. Modes');
 
 // ------------------------------------- 2b. the rebuild claim, only where run
 // release.json carries reproducibleBuild.confirmed only for a version we rebuilt
-// ourselves. Stock 0.8.7 has one; a new ShieldSigner release has none until the
-// rebuild is run, and the page must not say "we rebuilt it" before then.
+// ourselves. A new release, stock or ShieldSigner, has none until the rebuild is
+// run, and the page must not say "we rebuilt it" before then.
 console.log('\n2b. Rebuild claim only for a release we rebuilt');
 {
   const { page, ctx } = await newPage();
@@ -176,13 +177,18 @@ console.log('\n2b. Rebuild claim only for a release we rebuilt');
     adv: document.getElementById('advRepro').textContent,
     cyp: document.getElementById('cypRepro').textContent,
   }));
+  const R = await page.evaluate(() => fetch('release.json').then((r) => r.json()));
   await page.click('[data-product="premium"]');
   const stock = await claim();
-  check(!stock.hidden && /rebuilt it on/.test(stock.adv) && /rebuilt this image on/.test(stock.cyp),
-        'stock shows the rebuild it actually had', JSON.stringify(stock));
+  if (R.firmware.stock.reproducibleBuild.confirmed) {
+    check(!stock.hidden && /rebuilt it on/.test(stock.adv) && /rebuilt this image on/.test(stock.cyp),
+          'stock shows the rebuild it actually had', JSON.stringify(stock));
+  } else {
+    check(stock.hidden && stock.adv === '' && stock.cyp === '',
+          'stock claims no rebuild before one is run', JSON.stringify(stock));
+  }
   await page.click('[data-product="plus-smartcard"]');
   const smart = await claim();
-  const R = await page.evaluate(() => fetch('release.json').then((r) => r.json()));
   if (R.firmware.smartcard.reproducibleBuild.confirmed) {
     check(!smart.hidden && /rebuilt it on/.test(smart.adv), 'smartcard shows its rebuild', JSON.stringify(smart));
   } else {
@@ -306,6 +312,25 @@ console.log('\n6d. Superseded B12 image, smartcard product');
   const r = await resultOf(page);
   check(r.cls === 'warn', 'a genuine older file is not treated as tampering', r.title);
   check(/older release/i.test(r.title), 'says it is an older release', r.title);
+  await ctx.close();
+}
+
+// ------------------------------- 6e. the previous stock release, both ways
+console.log('\n6e. Superseded stock 0.8.7 image');
+{
+  const { page, ctx } = await newPage();
+  await page.click('[data-product="premium"]');
+  await page.setInputFiles('#file', IMG_STOCK_OLD);
+  const r = await resultOf(page);
+  check(r.cls === 'warn' && /older release/i.test(r.title), 'stock product: says it is an older release', r.title);
+  await ctx.close();
+}
+{
+  const { page, ctx } = await newPage();
+  await page.click('[data-product="plus-smartcard"]');
+  await page.setInputFiles('#file', IMG_STOCK_OLD);
+  const r = await resultOf(page);
+  check(r.cls === 'warn' && /different model/i.test(r.title), 'smartcard product: says different model, not "older"', r.title);
   await ctx.close();
 }
 
