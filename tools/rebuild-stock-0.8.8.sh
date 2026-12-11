@@ -22,7 +22,10 @@ git rev-parse HEAD
 
 df -h / | tail -1
 echo "=== build starting $(date -u +%FT%TZ) ==="
-SS_ARGS="--$BOARD_TYPE --app-branch=$RELEASE_TAG" sudo -E docker compose up --force-recreate --build
+# --no-cache: a cached "apt-get update" layer from an older rebuild asks Debian for
+# package versions it has since removed (404 on linux-libc-dev, 2026-12-11).
+# One sudo for both steps, so the build never stops at a second password prompt.
+SS_ARGS="--$BOARD_TYPE --app-branch=$RELEASE_TAG" sudo -E sh -c 'docker compose build --no-cache && docker compose up --force-recreate'
 echo "=== build finished $(date -u +%FT%TZ) ==="
 
 # No -newermt filter: the build stamps every image with a fixed date on purpose
